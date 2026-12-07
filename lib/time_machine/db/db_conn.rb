@@ -21,7 +21,7 @@ module Db
       conn0.type_map_for_results = PG::BasicTypeMapForResults.new(conn0)
 
       # Avoid SQL injection
-      raise 'Invalid project name' if !(project =~ /[-A-Za-z0-9_]+/)
+      raise 'Invalid project name' if !(project =~ /\A[-A-Za-z0-9_]+\z/)
 
       conn0.exec("SET search_path = \"#{project}\",public")
       block.call(conn0)
