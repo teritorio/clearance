@@ -13,6 +13,8 @@ module Db
     ).void
   }
   def self.import_changes(conn, dump)
-    conn.exec(File.read('/sql/00_import_changes.sql').gsub(':pgcopy', dump))
+    conn.copy_data(File.read('/sql/00_import_changes.sql')) {
+      File.foreach(dump) { |line| conn.put_copy_data(line) }
+    }
   end
 end

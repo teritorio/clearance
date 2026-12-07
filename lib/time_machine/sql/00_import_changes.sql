@@ -30,7 +30,7 @@ COPY osm_changes_import(
     nodes,
     members
 )
-FROM ':pgcopy';
+FROM STDIN;
 
 DO $$ BEGIN
     RAISE NOTICE '00_import_changes - COPY: %', (SELECT COUNT(*) FROM osm_changes_import);

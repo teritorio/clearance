@@ -24,12 +24,11 @@ services:
     shm_size: 1g
     environment:
       - POSTGRES_HOST_AUTH_METHOD=trust
+      - POSTGRES_APP_DB=${POSTGRES_APP_DB:-clearance}
+      - POSTGRES_APP_USER=${POSTGRES_APP_USER:-clearance}
+      - POSTGRES_APP_PASSWORD=${POSTGRES_APP_PASSWORD}
     volumes:
-      - ./docker/postgres/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d
-      - ./lib/time_machine/sql/:/scripts
-      - projects_config:/projects_config
-      - projects_data:/projects_data
-      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d:ro
       - pgdata18:/var/lib/postgresql/18/docker
     healthcheck:
       test: pg_isready
@@ -48,7 +47,7 @@ services:
       context: .
     environment:
       - PUBLIC_URL=${PUBLIC_URL}
-      - DATABASE_URL=postgresql://postgres@postgres:5432/postgres
+      - DATABASE_URL=postgresql://${POSTGRES_APP_USER:-clearance}:${POSTGRES_APP_PASSWORD}@postgres:5432/${POSTGRES_APP_DB:-clearance}
       - SENTRY_DSN_TOOLS=${SENTRY_DSN_TOOLS:-}
       - OSM_GEOFABRIK_PASSWORD=${OSM_GEOFABRIK_PASSWORD:-}
       - OSM_GEOFABRIK_USER=${OSM_GEOFABRIK_USER:-}
@@ -76,7 +75,7 @@ services:
       - OSM_OAUTH2_ID=${OSM_OAUTH2_ID}
       - OSM_OAUTH2_SECRET=${OSM_OAUTH2_SECRET}
       - OSM_OAUTH2_REDIRECT=${OSM_OAUTH2_REDIRECT}
-      - DATABASE_URL=postgresql://postgres@postgres:5432/postgres
+      - DATABASE_URL=postgresql://${POSTGRES_APP_USER:-clearance}:${POSTGRES_APP_PASSWORD}@postgres:5432/${POSTGRES_APP_DB:-clearance}
       - SENTRY_DSN_API=${SENTRY_DSN_API:-}
       - PROJECTS_CONFIG_PATH=/projects_config
       - PROJECTS_DATA_PATH=/projects_data

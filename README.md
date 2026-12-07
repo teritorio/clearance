@@ -52,7 +52,7 @@ docker compose run --rm api bundle exec rails db:schema:load
 
 If required, you can enter into the Postgres shell with:
 ```
-docker compose exec -u postgres postgres psql
+docker compose exec -u postgres postgres psql clearance
 ```
 
 ### Update from < 0.4.20
