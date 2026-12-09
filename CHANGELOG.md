@@ -1,9 +1,20 @@
 # Clearance Changelog
 
-## v0.7.4 (2026-10-29)
+## v0.7.4 (2026-12-09)
 
 * Fix geom_neighborhood_radius
 * Early prune by out of cliping poly
+* Refactor osm username in database
+* Drop osm_base_n.geom, use lat/lon
+* Storing NULL in place of empty jsonb tags
+* Add optimized bin/vacuum-full.sh tool
+* Optimize index and trigger
+* Fix load of diff order
+* Allow to dump extract before first update
+* Reduce topological propagation to only constraining links
+* Change uncibled, make buffer first.
+* Use dedicated postgres user
+* Frontend update
 
 ## v0.7.3 (2026-10-26)
 
