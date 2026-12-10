@@ -21,7 +21,7 @@ GIT
 
 GIT
   remote: https://github.com/teritorio/overpass_parser_ruby.git
-  revision: 808cbb13ed37815d9be05ea61370c7865de13b50
+  revision: 4953fca63265974de3848a29256190d33ea7925a
   specs:
     overpass_parser_ruby (0.1.0)
       rb_sys (~> 0.9.91)
