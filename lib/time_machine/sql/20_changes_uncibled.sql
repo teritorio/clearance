@@ -157,7 +157,7 @@ WHERE
     NOT changes.cibled AND
     (
         (
-            -- Extend cibled objecto to node referenced by a way
+            -- Extend cibled objects to node referenced by a way
             changes_core.objtype = 'w' AND
             changes.objtype = 'n' AND
             changes.id = ANY(changes_core.nodes)
