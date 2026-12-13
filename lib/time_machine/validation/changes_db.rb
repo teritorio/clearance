@@ -411,7 +411,6 @@ module Validation
   }
   def self.apply_logs(conn, changes)
     locha_accepted = changes.collect(&:locha_id) - changes.select{ |change| change.action != 'accept' }.collect(&:locha_id)
-    apply_lochas_ids(conn, locha_accepted, nil)
 
     conn.exec("
       DELETE FROM
@@ -445,6 +444,8 @@ module Validation
       ])
     }
     puts "Logs #{i} changes"
+
+    apply_lochas_ids(conn, locha_accepted, nil)
   end
 
   sig {
