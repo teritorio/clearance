@@ -1,5 +1,12 @@
 # Clearance Changelog
 
+## v0.7.5 (2026-12-14)
+
+* Avoid iframe clickjacking
+* Update overpass_parser_ruby
+* Apply accepted Locha just after locha validation, no on next update
+* Include in validation cibled objects from base referenced by changed node
+
 ## v0.7.4 (2026-12-09)
 
 * Fix geom_neighborhood_radius
