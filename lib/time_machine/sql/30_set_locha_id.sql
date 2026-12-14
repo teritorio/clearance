@@ -38,7 +38,7 @@ objects AS (
         false AS is_change
     FROM
         osm_base AS base
-        JOIN osm_changes AS _changes ON
+        JOIN osm_changes_rec AS _changes ON
             _changes.objtype = base.objtype AND
             _changes.id = base.id
 ),

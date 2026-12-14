@@ -24,6 +24,7 @@ changes AS (
         clip,
         osm_changes_geom AS _
     WHERE
+        NOT _.synthetic_from_base AND
         _.objtype = 'n' AND
         NOT ST_Intersects(clip.geom, _.geom)
 )
@@ -59,6 +60,7 @@ changes AS (
         clip,
         osm_changes_geom AS _
     WHERE
+        NOT _.synthetic_from_base AND
         _.objtype = 'w' AND
         NOT ST_Intersects(clip.geom, _.geom)
 )
@@ -97,6 +99,7 @@ changes AS (
         clip,
         osm_changes_geom AS _
     WHERE
+        NOT _.synthetic_from_base AND
         _.objtype = 'r' AND
         NOT ST_Intersects(clip.geom, _.geom)
 )

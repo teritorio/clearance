@@ -111,6 +111,10 @@ INSERT INTO osm_base_n_lat_lon (id, version, changeset_id, created, uid, tags, l
 INSERT INTO osm_base_w (id, version, changeset_id, created, uid, tags, nodes) VALUES
   (100, 1, 1, NULL, NULL, '{"w": "w"}'::jsonb, ARRAY[1, 2])
 ;
+INSERT INTO osm_base_r (id, version, changeset_id, created, uid, tags, members) VALUES
+  (1000, 1, 1, NULL, NULL, '{"r": "r"}'::jsonb, '[{"type":"n","ref":9,"role":""}]'::jsonb),
+  (1001, 1, 1, NULL, NULL, '{"r": "r"}'::jsonb, '[{"type":"w","ref":100,"role":""}]'::jsonb)
+;
 
 
 -- Test non propagation
@@ -197,5 +201,53 @@ INSERT INTO osm_changes (objtype, id, version, deleted, changeset_id, created, u
 do $$ BEGIN
   ASSERT array[1, 1]::bigint[] = (SELECT array_agg(cc_id) FROM osm_changes WHERE objtype = 'w' GROUP BY cc_id),
     (SELECT array_agg(DISTINCT cc_id) FROM osm_changes WHERE objtype = 'w' GROUP BY cc_id);
+END; $$ LANGUAGE plpgsql;
+TRUNCATE osm_changes;
+
+
+-- Untagged node move affecting a way must not be auto-applied
+INSERT INTO osm_changes (objtype, id, version, deleted, changeset_id, created, uid, tags, lon, lat, nodes, members, cibled, locha_id, cc_id) VALUES
+  ('n', 1, 2, false, 2, NULL, NULL, NULL, 10, 10, NULL, NULL, false, NULL, NULL)
+;
+
+\set osm_filter_tags '_.tags?\'w\''
+\set osm_diff_tags true
+\i lib/time_machine/sql/20_changes_uncibled.sql
+
+do $$ BEGIN
+  ASSERT 0 = (SELECT count(*) FROM changes_update),
+    (SELECT count(*) FROM changes_update);
+END; $$ LANGUAGE plpgsql;
+TRUNCATE osm_changes;
+
+
+-- Untagged node move affecting a relation must not be auto-applied
+INSERT INTO osm_changes (objtype, id, version, deleted, changeset_id, created, uid, tags, lon, lat, nodes, members, cibled, locha_id, cc_id) VALUES
+  ('n', 9, 2, false, 2, NULL, NULL, NULL, 0, 0, NULL, NULL, false, NULL, NULL)
+;
+
+\set osm_filter_tags '_.tags?\'r\''
+\set osm_diff_tags true
+\i lib/time_machine/sql/20_changes_uncibled.sql
+
+do $$ BEGIN
+  ASSERT 0 = (SELECT count(*) FROM changes_update),
+    (SELECT count(*) FROM changes_update);
+END; $$ LANGUAGE plpgsql;
+TRUNCATE osm_changes;
+
+
+-- Untagged node move affecting a relation via a way must not be auto-applied
+INSERT INTO osm_changes (objtype, id, version, deleted, changeset_id, created, uid, tags, lon, lat, nodes, members, cibled, locha_id, cc_id) VALUES
+  ('n', 1, 2, false, 2, NULL, NULL, NULL, 10, 10, NULL, NULL, false, NULL, NULL)
+;
+
+\set osm_filter_tags '_.tags?\'r\''
+\set osm_diff_tags true
+\i lib/time_machine/sql/20_changes_uncibled.sql
+
+do $$ BEGIN
+  ASSERT 0 = (SELECT count(*) FROM changes_update),
+    (SELECT count(*) FROM changes_update);
 END; $$ LANGUAGE plpgsql;
 TRUNCATE osm_changes;

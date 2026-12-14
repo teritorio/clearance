@@ -42,11 +42,12 @@ objects AS (
         base.geom,
         true AS cibled,
         _changes.locha_id,
+        false AS synthetic_from_base,
         false AS is_change,
         row_to_json(osm_users) AS osm_user
     FROM
         osm_base AS base
-        JOIN osm_changes AS _changes ON
+        JOIN osm_changes_rec AS _changes ON
             _changes.objtype = base.objtype AND
             _changes.id = base.id
         LEFT JOIN osm_users ON
@@ -68,7 +69,7 @@ b AS (
         objtype,
         id,
         jsonb_agg(
-            row_to_json(a)::jsonb - 'objtype' - 'id' - 'geom' ||
+            row_to_json(a)::jsonb - 'objtype' - 'id' - 'geom' - 'synthetic_from_base' ||
             jsonb_build_object('geojson_geometry', ST_AsGeoJSON(geom))
             ORDER BY
                 objtype,

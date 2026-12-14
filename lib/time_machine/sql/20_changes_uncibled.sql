@@ -41,7 +41,7 @@ CREATE TEMP TABLE changes_ AS
 ANALYZE changes_;
 
 DO $$ BEGIN
-    assert (SELECT COUNT(*) FROM changes_) = (SELECT COUNT(*) FROM osm_changes), 'changes_ should have the same number of rows as osm_changes';
+    assert (SELECT COUNT(*) FROM changes_) = (SELECT COUNT(*) FROM osm_changes_rec), 'changes_ should have the same number of rows as osm_changes_rec';
     RAISE NOTICE '20_changes_uncibled - changes_: % (%)', (SELECT COUNT(*) FROM changes_), pg_size_pretty(pg_total_relation_size('changes_'));
 END; $$ LANGUAGE plpgsql;
 
@@ -114,7 +114,7 @@ DROP TABLE clip CASCADE;
 DROP TABLE changes_ CASCADE;
 
 DO $$ BEGIN
-    assert (SELECT COUNT(*) FROM changes) = (SELECT COUNT(*) FROM osm_changes), 'changes should have the same number of rows as osm_changes';
+    assert (SELECT COUNT(*) FROM changes) = (SELECT COUNT(*) FROM osm_changes_rec), 'changes should have the same number of rows as osm_changes_rec';
     RAISE NOTICE '20_changes_uncibled - changes: % (%)', (SELECT COUNT(*) FROM changes), pg_size_pretty(pg_total_relation_size('changes'));
 END; $$ LANGUAGE plpgsql;
 
@@ -506,7 +506,7 @@ WHERE
 DO $$ BEGIN
     RAISE NOTICE '20_changes_uncibled - cibled changes / buffer / total: % / % / %', (SELECT COUNT(*) FROM changes WHERE cibled_core), (SELECT COUNT(*) FROM changes WHERE cibled), (SELECT COUNT(*) FROM changes);
     assert (SELECT COUNT(*) FROM osm_changes WHERE cc_id IS NULL) = 0, 'cc_id should not be null';
-    assert (SELECT COUNT(*) FROM changes) = (SELECT COUNT(*) FROM osm_changes), 'changes should have the same number of rows as osm_changes';
+    assert (SELECT COUNT(*) FROM changes) = (SELECT COUNT(*) FROM osm_changes_rec), 'changes should have the same number of rows as osm_changes_rec';
     RAISE NOTICE '20_changes_uncibled - largest connex components size: %', (SELECT array_agg(n) FROM (SELECT count(*) FROM osm_changes GROUP BY cc_id ORDER BY count(*) DESC LIMIT 10) AS t(n));
 END; $$ LANGUAGE plpgsql;
 

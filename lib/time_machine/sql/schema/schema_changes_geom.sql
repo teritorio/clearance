@@ -1,5 +1,117 @@
 SET search_path TO :"schema", public;
 
+DROP VIEW IF EXISTS osm_changes_rec CASCADE;
+CREATE OR REPLACE VIEW osm_changes_rec AS
+WITH
+osm_changes_n AS (
+  SELECT
+    osm_changes.*
+  FROM
+    osm_changes
+    JOIN osm_base_n ON
+      osm_base_n.id = osm_changes.id AND
+      (
+        osm_base_n.lat != osm_changes.lat OR
+        osm_base_n.lon != osm_changes.lon
+      )
+  WHERE
+    objtype = 'n' AND
+    NOT osm_changes.deleted
+),
+osm_changes AS (
+  SELECT
+    *,
+    false AS synthetic_from_base
+  FROM
+    osm_changes
+
+  UNION ALL
+
+  -- osm_changes node to osm_base_w
+  SELECT
+    'w' AS objtype,
+    _.id,
+    _.version,
+    false AS deleted,
+    osm_changes.changeset_id,
+    osm_changes.created,
+    osm_changes.uid,
+    _.tags,
+    NULL AS lon,
+    NULL AS lat,
+    _.nodes,
+    NULL AS members,
+    false AS cibled,
+    osm_changes.locha_id,
+    osm_changes.cc_id,
+    true AS synthetic_from_base
+  FROM
+    osm_changes_n AS osm_changes
+    JOIN osm_base_w AS _ ON
+      ARRAY[osm_changes.id] <@ _.nodes
+
+  UNION ALL
+
+  -- osm_changes node to osm_base_r
+  SELECT
+    'r' AS objtype,
+    _.id,
+    _.version,
+    false AS deleted,
+    osm_changes.changeset_id,
+    osm_changes.created,
+    osm_changes.uid,
+    _.tags,
+    NULL AS lon,
+    NULL AS lat,
+    NULL AS nodes,
+    _.members,
+    false AS cibled,
+    osm_changes.locha_id,
+    osm_changes.cc_id,
+    true AS synthetic_from_base
+  FROM
+    osm_changes_n AS osm_changes
+    JOIN osm_base_r AS _ ON
+      ARRAY[osm_changes.id] && osm_base_idx_nodes_members(_.members, 'n')
+
+  UNION ALL
+
+  -- osm_changes node to osm_base_r via osm_base_w
+  SELECT
+    'r' AS objtype,
+    _.id,
+    _.version,
+    false AS deleted,
+    osm_changes.changeset_id,
+    osm_changes.created,
+    osm_changes.uid,
+    _.tags,
+    NULL AS lon,
+    NULL AS lat,
+    NULL AS nodes,
+    _.members,
+    false AS cibled,
+    osm_changes.locha_id,
+    osm_changes.cc_id,
+    true AS synthetic_from_base
+  FROM
+    osm_changes_n AS osm_changes
+    JOIN osm_base_w ON
+      ARRAY[osm_changes.id] <@ osm_base_w.nodes
+    JOIN osm_base_r AS _ ON
+      ARRAY[osm_base_w.id] && osm_base_idx_nodes_members(_.members, 'w')
+)
+SELECT DISTINCT ON (objtype, id)
+  *
+FROM
+  osm_changes
+ORDER BY
+  objtype,
+  id,
+  version DESC
+;
+
 DROP VIEW IF EXISTS osm_changes_geom_nodes CASCADE;
 CREATE OR REPLACE VIEW osm_changes_geom_nodes AS
   SELECT
@@ -18,9 +130,10 @@ CREATE OR REPLACE VIEW osm_changes_geom_nodes AS
     members,
     ST_SetSRID(ST_MakePoint(lon, lat), 4326) AS geom,
     cibled,
-    locha_id
+    locha_id,
+    synthetic_from_base
   FROM
-    osm_changes
+    osm_changes_rec
   WHERE
     objtype = 'n'
 ;
@@ -49,9 +162,10 @@ with_geom AS (
     END AS geom,
     ways.cibled,
     ways.nodes[1] = ways.nodes[array_length(ways.nodes, 1)] AS is_closed,
-    ways.locha_id
+    ways.locha_id,
+    ways.synthetic_from_base
   FROM
-    osm_changes AS ways
+    osm_changes_rec AS ways
     LEFT JOIN unnest(nodes) WITH ORDINALITY AS way_nodes(node_id, index) ON
       ways.deleted = false
     LEFT JOIN osm_changes_geom_nodes AS c_nodes ON
@@ -63,8 +177,23 @@ with_geom AS (
   WHERE
     ways.objtype = 'w'
   GROUP BY
+    ways.cc_id,
     ways.objtype,
-    ways.id
+    ways.id,
+    ways.version,
+    ways.deleted,
+    ways.changeset_id,
+    ways.created,
+    ways.uid,
+    ways.tags,
+    ways.lon,
+    ways.lat,
+    ways.nodes,
+    ways.members,
+    ways.cibled,
+    ways.locha_id,
+    ways.nodes[1] = ways.nodes[array_length(ways.nodes, 1)],
+    ways.synthetic_from_base
 )
 SELECT
   cc_id,
@@ -91,7 +220,8 @@ SELECT
       geom
   END AS geom,
   cibled,
-  locha_id
+  locha_id,
+  synthetic_from_base
 FROM
   with_geom
 ;
@@ -119,14 +249,15 @@ CREATE OR REPLACE VIEW osm_changes_geom_relations AS
         )
     )) AS geom,
     osm_changes.cibled,
-    osm_changes.locha_id
+    osm_changes.locha_id,
+    osm_changes.synthetic_from_base
   FROM
     (
       SELECT
         osm_changes.*,
         coalesce(nullif(osm_changes.members, '[]'::jsonb), relation.members) AS geom_members
       FROM
-        osm_changes
+        osm_changes_rec AS osm_changes
         LEFT JOIN osm_base_r AS relation ON
           -- In case relation is delete and also the members, get the geometry from the base version
           osm_changes.deleted = true AND
@@ -156,7 +287,8 @@ CREATE OR REPLACE VIEW osm_changes_geom_relations AS
     osm_changes.nodes,
     osm_changes.members,
     osm_changes.cibled,
-    osm_changes.locha_id
+    osm_changes.locha_id,
+    osm_changes.synthetic_from_base
 ;
 
 DROP VIEW IF EXISTS osm_changes_geom CASCADE;
