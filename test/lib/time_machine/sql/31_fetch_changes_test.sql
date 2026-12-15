@@ -84,7 +84,7 @@ END; $$ LANGUAGE plpgsql;
 
 -- Change way nodes
 BEGIN;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 INSERT INTO osm_changes (objtype, id, version, deleted, changeset_id, created, uid, tags, lon, lat, nodes, members, cibled, locha_id, cc_id) VALUES
   ('w', 100, 2, false, 2, NULL, NULL, NULL, 1, 1, ARRAY[101, 102], NULL, true, NULL, 100)
 ;

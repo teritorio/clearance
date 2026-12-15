@@ -54,7 +54,7 @@ do $$ BEGIN
   ASSERT (SELECT * FROM vnv()) IS NULL,
     (SELECT * FROM vnv());
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 
 -- Test external disconnect way
@@ -70,7 +70,7 @@ do $$ BEGIN
   ASSERT '{10}{"{11}"}{"NULL"}' = (SELECT * FROM vnv()),
     (SELECT * FROM vnv());
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 
 -- Test external new connected way
@@ -86,7 +86,7 @@ do $$ BEGIN
   ASSERT '{10}{"{11}"}{"{11,12}"}' = (SELECT * FROM vnv()),
     (SELECT * FROM vnv());
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 -- Internal disconnect is not possible
 
@@ -104,7 +104,7 @@ TRUNCATE osm_changes;
 --   ASSERT '{11,12}{"{10,12}","{11,13}"}{"{10}","{13}"}' = (SELECT * FROM vnv()),
 --     (SELECT * FROM vnv());
 -- END; $$ LANGUAGE plpgsql;
--- TRUNCATE osm_changes;
+-- TRUNCATE osm_changes CASCADE;
 
 
 -- -- Test internal deleted way
@@ -122,7 +122,7 @@ TRUNCATE osm_changes;
 --   ASSERT '{11,12,13}{"{10,12}","{11,13}","{12}"}{"{10,13}","NULL","{10,11}"}' = (SELECT * FROM vnv()),
 --     (SELECT * FROM vnv());
 -- END; $$ LANGUAGE plpgsql;
--- TRUNCATE osm_changes;
+-- TRUNCATE osm_changes CASCADE;
 
 
 -- Test connection to new way
@@ -139,7 +139,7 @@ do $$ BEGIN
   ASSERT '{20}{"NULL"}{"{10}"}' = (SELECT * FROM vnv()),
     (SELECT * FROM vnv());
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 
 -- Test split connected way
@@ -157,4 +157,4 @@ do $$ BEGIN
   ASSERT '{11,21}{"{10,12}","NULL"}{"{10}","{12}"}' = (SELECT * FROM vnv()),
     (SELECT * FROM vnv());
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;

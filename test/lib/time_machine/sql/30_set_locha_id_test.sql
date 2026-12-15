@@ -22,7 +22,7 @@ do $$ BEGIN
   ASSERT 1 = (SELECT count(*) FROM osm_changes WHERE locha_id IS NOT NULL),
     'Single point should have locha_id set';
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 
 -- Test 2 points close
@@ -40,7 +40,7 @@ do $$ BEGIN
   ASSERT 1 = (SELECT count(DISTINCT locha_id) FROM osm_changes WHERE locha_id IS NOT NULL),
     'Close points should share the same locha_id';
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 
 -- Test 2 points faraway
@@ -58,7 +58,7 @@ do $$ BEGIN
   ASSERT 2 = (SELECT count(DISTINCT locha_id) FROM osm_changes WHERE locha_id IS NOT NULL),
     'Far points should have different locha_id';
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 
 -- Test 1 point and 2 null geom

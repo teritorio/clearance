@@ -29,7 +29,7 @@ do $$ BEGIN
   ASSERT 'POINT(3 3)' = (SELECT ST_AsText(geom) FROM osm_changes_geom WHERE objtype = 'n' AND id = 1),
     (SELECT ST_AsText(geom) FROM osm_changes_geom WHERE objtype = 'n' AND id = 1);
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 -- Test change way nodes
 BEGIN;
@@ -42,7 +42,7 @@ do $$ BEGIN
   ASSERT 'POINT(1 1)' = (SELECT ST_AsText(geom) FROM osm_changes_geom WHERE objtype = 'w'),
     (SELECT ST_AsText(geom) FROM osm_changes_geom WHERE objtype = 'w');
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 -- Test delete way
 BEGIN;
@@ -55,4 +55,4 @@ do $$ BEGIN
   ASSERT true = (SELECT deleted FROM osm_changes_geom WHERE objtype = 'w'),
     (SELECT deleted FROM osm_changes_geom WHERE objtype = 'w');
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;

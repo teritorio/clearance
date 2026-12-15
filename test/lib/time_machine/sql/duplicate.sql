@@ -37,7 +37,7 @@ do $$ BEGIN
   ASSERT '{NULL,NULL}' = (SELECT ARRAY[array_agg(id)::text, array_agg(duplicates)::text] FROM validator_duplicate),
     (SELECT ARRAY[array_agg(id)::text, array_agg(duplicates)::text] FROM validator_duplicate);
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 
 -- Test add no duplicate node
@@ -53,7 +53,7 @@ do $$ BEGIN
   ASSERT '{NULL,NULL}' = (SELECT ARRAY[array_agg(id)::text, array_agg(duplicates)::text] FROM validator_duplicate),
     (SELECT ARRAY[array_agg(id)::text, array_agg(duplicates)::text] FROM validator_duplicate);
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 
 -- Test add duplicate node
@@ -69,7 +69,7 @@ do $$ BEGIN
   ASSERT '{"{3}","{{n1,n2}}"}' = (SELECT ARRAY[array_agg(id)::text, array_agg(duplicates)::text] FROM validator_duplicate),
     (SELECT ARRAY[array_agg(id)::text, array_agg(duplicates)::text] FROM validator_duplicate);
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 
 -- Test two new duplicate nodes
@@ -86,7 +86,7 @@ do $$ BEGIN
   ASSERT '{"{3,4}","{{n4},{n3}}"}' = (SELECT ARRAY[array_agg(id)::text, array_agg(duplicates)::text] FROM validator_duplicate),
     (SELECT ARRAY[array_agg(id)::text, array_agg(duplicates)::text] FROM validator_duplicate);
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 
 -- Test add duplicate node at same location
@@ -102,7 +102,7 @@ do $$ BEGIN
   ASSERT '{"{3}","{{n1,n2}}"}' = (SELECT ARRAY[array_agg(id)::text, array_agg(duplicates)::text] FROM validator_duplicate),
     (SELECT ARRAY[array_agg(id)::text, array_agg(duplicates)::text] FROM validator_duplicate);
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 
 -- Test delete duplicate node
@@ -118,7 +118,7 @@ do $$ BEGIN
   ASSERT '{NULL,NULL}' = (SELECT ARRAY[array_agg(id)::text, array_agg(duplicates)::text] FROM validator_duplicate),
     (SELECT ARRAY[array_agg(id)::text, array_agg(duplicates)::text] FROM validator_duplicate);
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 
 -- -- Test delete and add duplicate node
@@ -135,7 +135,7 @@ TRUNCATE osm_changes;
 --   ASSERT '{3}' = (SELECT ARRAY[array_agg(id)::text, array_agg(duplicates)::text] FROM validator_duplicate),
 --     (SELECT ARRAY[array_agg(id)::text, array_agg(duplicates)::text] FROM validator_duplicate);
 -- END; $$ LANGUAGE plpgsql;
--- TRUNCATE osm_changes;
+-- TRUNCATE osm_changes CASCADE;
 
 
 -- Test move duplicate node away
@@ -151,7 +151,7 @@ do $$ BEGIN
   ASSERT '{NULL,NULL}' = (SELECT ARRAY[array_agg(id)::text, array_agg(duplicates)::text] FROM validator_duplicate),
     (SELECT ARRAY[array_agg(id)::text, array_agg(duplicates)::text] FROM validator_duplicate);
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 
 -- Test move duplicate node close
@@ -169,7 +169,7 @@ do $$ BEGIN
     (SELECT ARRAY[array_agg(id)::text, array_agg(duplicates)::text] FROM validator_duplicate);
 END; $$ LANGUAGE plpgsql;
 UPDATE osm_base_n SET lon = 1, lat = 0 WHERE id = 1;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 
 -- Test add match tags
@@ -187,7 +187,7 @@ do $$ BEGIN
     (SELECT ARRAY[array_agg(id)::text, array_agg(duplicates)::text] FROM validator_duplicate);
 END; $$ LANGUAGE plpgsql;
 UPDATE osm_base_n SET tags = '{"a":"b"}'::jsonb WHERE id = 1;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 
 -- Test add close node with unmatched tag is ignored
@@ -203,7 +203,7 @@ do $$ BEGIN
   ASSERT '{NULL,NULL}' = (SELECT ARRAY[array_agg(id)::text, array_agg(duplicates)::text] FROM validator_duplicate),
     (SELECT ARRAY[array_agg(id)::text, array_agg(duplicates)::text] FROM validator_duplicate);
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 
 -- Test add close node with level mismatch is ignored
@@ -219,4 +219,4 @@ do $$ BEGIN
   ASSERT '{NULL,NULL}' = (SELECT ARRAY[array_agg(id)::text, array_agg(duplicates)::text] FROM validator_duplicate),
     (SELECT ARRAY[array_agg(id)::text, array_agg(duplicates)::text] FROM validator_duplicate);
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;

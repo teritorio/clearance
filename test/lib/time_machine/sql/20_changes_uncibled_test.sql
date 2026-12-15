@@ -47,7 +47,7 @@ END; $$ LANGUAGE plpgsql;
 -- Test include or exclude
 BEGIN;
 TRUNCATE osm_base_n_lat_lon;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 INSERT INTO osm_base_n_lat_lon (id, version, changeset_id, created, uid, tags, lon, lat) VALUES
   (1, 1, 1, NULL, NULL, '{"a": "a"}'::jsonb, 1, 1)
@@ -102,7 +102,7 @@ END; $$ LANGUAGE plpgsql;
 
 
 TRUNCATE osm_base_n_lat_lon;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 INSERT INTO osm_base_n_lat_lon (id, version, changeset_id, created, uid, tags, lon, lat) VALUES
   (1, 1, 1, NULL, NULL, '{"a": "a"}'::jsonb, 1, 1),
   (2, 1, 1, NULL, NULL, '{"b": "b"}'::jsonb, 2, 2),
@@ -131,7 +131,7 @@ do $$ BEGIN
   ASSERT array[9]::bigint[] = (SELECT array_agg(id) FROM changes_update),
     (SELECT array_agg(id) FROM changes_update);
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 
 -- From ways change, we should get the nodes change
@@ -150,7 +150,7 @@ do $$ BEGIN
   ASSERT array[9]::bigint[] = (SELECT array_agg(id) FROM changes_update),
     (SELECT array_agg(id) FROM changes_update);
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 
 -- Remove node from way, and delete node
@@ -166,7 +166,7 @@ INSERT INTO osm_changes (objtype, id, version, deleted, changeset_id, created, u
 do $$ BEGIN
   ASSERT (SELECT array_agg(id) FROM changes_update) IS NULL;
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 
 -- Tow cibled cibled ways, connection by one node, should have the same cc_id
@@ -186,7 +186,7 @@ do $$ BEGIN
   ASSERT array[1, 1]::bigint[] = (SELECT array_agg(cc_id) FROM osm_changes WHERE objtype = 'w' GROUP BY cc_id),
     (SELECT array_agg(DISTINCT cc_id) FROM osm_changes WHERE objtype = 'w' GROUP BY cc_id);
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 
 -- Tow cibled ways, connection by one node not in changes, should have the same cc_id
@@ -202,7 +202,7 @@ do $$ BEGIN
   ASSERT array[1, 1]::bigint[] = (SELECT array_agg(cc_id) FROM osm_changes WHERE objtype = 'w' GROUP BY cc_id),
     (SELECT array_agg(DISTINCT cc_id) FROM osm_changes WHERE objtype = 'w' GROUP BY cc_id);
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 
 -- Untagged node move affecting a way must not be auto-applied
@@ -218,7 +218,7 @@ do $$ BEGIN
   ASSERT 0 = (SELECT count(*) FROM changes_update),
     (SELECT count(*) FROM changes_update);
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 
 -- Untagged node move affecting a relation must not be auto-applied
@@ -234,7 +234,7 @@ do $$ BEGIN
   ASSERT 0 = (SELECT count(*) FROM changes_update),
     (SELECT count(*) FROM changes_update);
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
 
 
 -- Untagged node move affecting a relation via a way must not be auto-applied
@@ -250,4 +250,4 @@ do $$ BEGIN
   ASSERT 0 = (SELECT count(*) FROM changes_update),
     (SELECT count(*) FROM changes_update);
 END; $$ LANGUAGE plpgsql;
-TRUNCATE osm_changes;
+TRUNCATE osm_changes CASCADE;
