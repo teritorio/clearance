@@ -142,7 +142,9 @@ CREATE TABLE IF NOT EXISTS osm_base_changes_flag(
 CREATE OR REPLACE FUNCTION osm_base_n_log_update() RETURNS trigger AS $$
 BEGIN
   INSERT INTO osm_base_changes_ids VALUES ('n', NEW.id) ON CONFLICT (objtype, id) DO NOTHING;
-  INSERT INTO osm_base_changes_flag VALUES (true) ON CONFLICT (flag) DO NOTHING;
+  INSERT INTO osm_base_changes_flag VALUES (true) ON CONFLICT (flag)
+  -- Rewrite to force trigger execution even if the flag is already set
+  DO UPDATE SET flag = true;
   RETURN NULL;
 END;
 $$ LANGUAGE plpgsql;
@@ -150,7 +152,9 @@ $$ LANGUAGE plpgsql;
 CREATE OR REPLACE FUNCTION osm_base_w_log_update() RETURNS trigger AS $$
 BEGIN
   INSERT INTO osm_base_changes_ids VALUES ('w', NEW.id) ON CONFLICT (objtype, id) DO NOTHING;
-  INSERT INTO osm_base_changes_flag VALUES (true) ON CONFLICT (flag) DO NOTHING;
+  INSERT INTO osm_base_changes_flag VALUES (true) ON CONFLICT (flag)
+  -- Rewrite to force trigger execution even if the flag is already set
+  DO UPDATE SET flag = true;
   RETURN NULL;
 END;
 $$ LANGUAGE plpgsql;
@@ -158,7 +162,9 @@ $$ LANGUAGE plpgsql;
 CREATE OR REPLACE FUNCTION osm_base_r_log_update() RETURNS trigger AS $$
 BEGIN
   INSERT INTO osm_base_changes_ids VALUES ('r', NEW.id) ON CONFLICT (objtype, id) DO NOTHING;
-  INSERT INTO osm_base_changes_flag VALUES (true) ON CONFLICT (flag) DO NOTHING;
+  INSERT INTO osm_base_changes_flag VALUES (true) ON CONFLICT (flag)
+  -- Rewrite to force trigger execution even if the flag is already set
+  DO UPDATE SET flag = true;
   RETURN NULL;
 END;
 $$ LANGUAGE plpgsql;
@@ -405,7 +411,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE CONSTRAINT TRIGGER osm_base_changes_ids_trigger
-  AFTER INSERT
+  AFTER INSERT OR UPDATE
   ON osm_base_changes_flag
   INITIALLY DEFERRED
   FOR EACH ROW

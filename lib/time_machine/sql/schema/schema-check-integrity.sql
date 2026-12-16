@@ -64,7 +64,9 @@ BEGIN
     WHERE true
     ON CONFLICT (id) DO NOTHING;
 
-    INSERT INTO osm_base_n_deleted_flag VALUES (true) ON CONFLICT (flag) DO NOTHING;
+    INSERT INTO osm_base_n_deleted_flag VALUES (true) ON CONFLICT (flag)
+    -- Rewrite to force trigger execution even if the flag is already set
+    DO UPDATE SET flag = true;
 
     RETURN NULL;
 END;
@@ -174,7 +176,7 @@ EXECUTE PROCEDURE osm_base_n_log_delete();
 
 DROP TRIGGER IF EXISTS osm_base_n_deleted_flag_trigger ON osm_base_n_deleted_flag;
 CREATE CONSTRAINT TRIGGER osm_base_n_deleted_flag_trigger
-  AFTER INSERT
+  AFTER INSERT OR UPDATE
   ON osm_base_n_deleted_flag
   INITIALLY DEFERRED
   FOR EACH ROW
