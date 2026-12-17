@@ -21,6 +21,7 @@ INSERT INTO osm_base_n_lat_lon (id, version, changeset_id, created, uid, tags, l
 ;
 COMMIT;
 
+SELECT osm_changes_rec_update();
 \i lib/time_machine/sql/20_changes_uncibled.sql
 
 do $$ BEGIN
@@ -36,6 +37,7 @@ INSERT INTO osm_changes (objtype, id, version, deleted, changeset_id, created, u
 ;
 COMMIT;
 
+SELECT osm_changes_rec_update();
 \i lib/time_machine/sql/20_changes_uncibled.sql
 
 do $$ BEGIN
@@ -61,6 +63,7 @@ COMMIT;
 -- Base in tags, but changes not
 \set osm_filter_tags '_.tags?\'a\''
 \set osm_diff_tags '(((base.tags?\'a\') OR (changes.tags?\'a\')) AND (base.tags->>\'a\' IS DISTINCT FROM changes.tags->>\'a\'))'
+SELECT osm_changes_rec_update();
 \i lib/time_machine/sql/20_changes_uncibled.sql
 
 do $$ BEGIN
@@ -71,6 +74,7 @@ END; $$ LANGUAGE plpgsql;
 -- Base not in tags, but change yes
 \set osm_filter_tags '_.tags?\'b\''
 \set osm_diff_tags '(((base.tags?\'b\') OR (changes.tags?\'b\')) AND (base.tags->>\'b\' IS DISTINCT FROM changes.tags->>\'b\'))'
+SELECT osm_changes_rec_update();
 \i lib/time_machine/sql/20_changes_uncibled.sql
 
 do $$ BEGIN
@@ -81,6 +85,7 @@ END; $$ LANGUAGE plpgsql;
 
 -- All not in tags
 \set osm_filter_tags '_.tags?\'z\''
+SELECT osm_changes_rec_update();
 \i lib/time_machine/sql/20_changes_uncibled.sql
 
 do $$ BEGIN
@@ -90,6 +95,7 @@ END; $$ LANGUAGE plpgsql;
 
 -- All in tags
 \set osm_filter_tags '_.tags?\'a\' OR _.tags?\'b\''
+SELECT osm_changes_rec_update();
 \i lib/time_machine/sql/20_changes_uncibled.sql
 
 do $$ BEGIN
@@ -125,6 +131,7 @@ INSERT INTO osm_changes (objtype, id, version, deleted, changeset_id, created, u
   ('n', 9, 2, false, 1, NULL, NULL, NULL, 9, 9, NULL, NULL, false)
 ;
 \set osm_filter_tags '_.tags?\'a\''
+SELECT osm_changes_rec_update();
 \i lib/time_machine/sql/20_changes_uncibled.sql
 
 do $$ BEGIN
@@ -144,6 +151,7 @@ INSERT INTO osm_changes (objtype, id, version, deleted, changeset_id, created, u
   ('n', 9, 2, false, 1, NULL, NULL, NULL, 9, 9, NULL, NULL, true, NULL, 3)
 ;
 \set osm_filter_tags '_.tags?\'a\''
+SELECT osm_changes_rec_update();
 \i lib/time_machine/sql/20_changes_uncibled.sql
 
 do $$ BEGIN
@@ -161,6 +169,7 @@ INSERT INTO osm_changes (objtype, id, version, deleted, changeset_id, created, u
   ('n', 2, 1, true, 1, NULL, NULL, NULL, 2, 2, NULL, NULL, false, NULL, 2)
 ;
 \set osm_filter_tags '_.tags?\'w\''
+SELECT osm_changes_rec_update();
 \i lib/time_machine/sql/20_changes_uncibled.sql
 
 do $$ BEGIN
@@ -180,6 +189,7 @@ INSERT INTO osm_changes (objtype, id, version, deleted, changeset_id, created, u
   ('n', 3, 1, false, 1, NULL, NULL, NULL, 3, 3, NULL, NULL, false, NULL, NULL)
 ;
 \set osm_filter_tags '_.tags?\'w\''
+SELECT osm_changes_rec_update();
 \i lib/time_machine/sql/20_changes_uncibled.sql
 
 do $$ BEGIN
@@ -196,6 +206,7 @@ INSERT INTO osm_changes (objtype, id, version, deleted, changeset_id, created, u
   ('w', 101, 2, false, 2, NULL, NULL, '{"w": "w"}'::jsonb, NULL, NULL, ARRAY[1], NULL, true, NULL, NULL)
 ;
 \set osm_filter_tags '_.tags?\'w\''
+SELECT osm_changes_rec_update();
 \i lib/time_machine/sql/20_changes_uncibled.sql
 
 do $$ BEGIN
@@ -212,6 +223,7 @@ INSERT INTO osm_changes (objtype, id, version, deleted, changeset_id, created, u
 
 \set osm_filter_tags '_.tags?\'w\''
 \set osm_diff_tags true
+SELECT osm_changes_rec_update();
 \i lib/time_machine/sql/20_changes_uncibled.sql
 
 do $$ BEGIN
@@ -228,6 +240,7 @@ INSERT INTO osm_changes (objtype, id, version, deleted, changeset_id, created, u
 
 \set osm_filter_tags '_.tags?\'r\''
 \set osm_diff_tags true
+SELECT osm_changes_rec_update();
 \i lib/time_machine/sql/20_changes_uncibled.sql
 
 do $$ BEGIN
@@ -244,6 +257,7 @@ INSERT INTO osm_changes (objtype, id, version, deleted, changeset_id, created, u
 
 \set osm_filter_tags '_.tags?\'r\''
 \set osm_diff_tags true
+SELECT osm_changes_rec_update();
 \i lib/time_machine/sql/20_changes_uncibled.sql
 
 do $$ BEGIN
